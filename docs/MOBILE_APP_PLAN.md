@@ -77,7 +77,7 @@ Tools: **pnpm workspaces** or **Turborepo** for build orchestration.
 
 
 
-### Admin app (phase 2)
+### Admin app
 
 
 | Screen         | Web equivalent     | Notes                           |
