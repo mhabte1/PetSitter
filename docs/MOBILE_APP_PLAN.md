@@ -86,7 +86,7 @@ Tools: **pnpm workspaces** or **Turborepo** for build orchestration.
 | Booking detail | table row          | Tap to view full booking        |
 
 
-Admin could ship as a separate app or a hidden tab behind login.
+
 
 ## Shared Logic Migration
 
