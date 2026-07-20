@@ -1,0 +1,35 @@
+.panel {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, #f0f7ff, #ffffff);
+  border: 1px solid #cfe3ff;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.breakdown {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.total {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
