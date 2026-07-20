@@ -9,6 +9,8 @@ This document outlines a path from the current PetSitter web app to a React Nati
 - Provide an admin/dispatcher view (or separate internal app) for booking management
 - Integrate with a real backend before production launch
 
+> **Current web app:** The `/admin` route renders `AdminPage` with the page title and nav label **My Bookings**. It lists every submission from `localStorage` in a single demo table — there is no separate customer vs. admin app yet. The screen map below describes a production split.
+
 ## Architecture Overview
 
 ```mermaid
@@ -22,6 +24,7 @@ flowchart TB
     Types[types/booking]
     Pricing[lib/pricingEngine]
     Validation[utils/validateBookingForm]
+    Formatting[utils/formatCurrency]
   end
 
   subgraph backend [Future Backend]
@@ -54,7 +57,9 @@ petsitter/
 │       ├── src/
 │       │   ├── types/
 │       │   ├── lib/pricingEngine.ts
-│       │   └── utils/validateBookingForm.ts
+│       │   └── utils/
+│       │       ├── validateBookingForm.ts
+│       │       └── formatCurrency.ts
 │       └── package.json
 └── package.json             # npm/pnpm workspaces root
 ```
@@ -71,8 +76,8 @@ Tools: **pnpm workspaces** or **Turborepo** for build orchestration.
 | Screen           | Web equivalent  | Notes                                          |
 | ---------------- | --------------- | ---------------------------------------------- |
 | Home / Book      | `/` BookingPage | Native `TextInput`, `Picker`, `DateTimePicker` |
-| Confirmation     | success message | Modal or dedicated screen with booking summary |
-| Bookings History | N/A (future)    | List past bookings from API                    |
+| Confirmation     | success message on `BookingForm` | Inline message after submit; web also links to `/admin` ("My Bookings") |
+| Bookings History | N/A (future)    | Per-user list from API; web demo uses `/admin` for all bookings |
 
 
 
@@ -82,7 +87,7 @@ Tools: **pnpm workspaces** or **Turborepo** for build orchestration.
 
 | Screen         | Web equivalent     | Notes                           |
 | -------------- | ------------------ | ------------------------------- |
-| Bookings list  | `/admin` AdminPage | `FlatList` with pull-to-refresh |
+| Bookings list  | `/admin` AdminPage | Page title **My Bookings**; `FlatList` with pull-to-refresh on mobile |
 | Booking detail | table row          | Tap to view full booking        |
 
 
@@ -95,14 +100,20 @@ Extract without changes:
 - `src/types/booking.ts`
 - `src/lib/pricingEngine.ts`
 - `src/utils/validateBookingForm.ts`
+- `src/utils/formatCurrency.ts`
 
-Replace on mobile:
+Keep web-specific (replace on mobile):
 
+- `src/hooks/usePricing.ts` — same behavior, but calls `${API_URL}/pricing`
+- `src/services/pricingApi.ts` — update base URL for mobile
+- `src/services/bookingStorage.ts` — swap `localStorage` for AsyncStorage or API calls
+
+**Platform replacements:**
 
 | Web                     | React Native                                |
 | ----------------------- | ------------------------------------------- |
 | `localStorage`          | `@react-native-async-storage/async-storage` |
-| `fetch('/api/pricing')` | `fetch(\`${API_URL}/pricing)`               |
+| `fetch('/api/pricing')` | `fetch(\`${API_URL}/pricing\`)`            |
 | CSS Modules             | StyleSheet or NativeWind                    |
 | React Router            | `@react-navigation/native` stack + tabs     |
 

@@ -161,7 +161,7 @@ export function BookingForm() {
           <p className={styles.success} data-testid="booking-success">
             {successMessage}{' '}
             <Link to="/admin" className={styles.link}>
-              View in admin
+              My Bookings
             </Link>
           </p>
         ) : null}

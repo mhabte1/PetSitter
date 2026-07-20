@@ -3,7 +3,7 @@
 PetSitter uses two test layers:
 
 1. **Unit tests (Vitest)** — fast, isolated tests for the pricing engine
-2. **E2E tests (Playwright)** — full browser tests for the booking form and admin pages
+2. **E2E tests (Playwright)** — full browser tests for the booking form and My Bookings page (`/admin`)
 
 ## Prerequisites
 
@@ -59,7 +59,7 @@ describe('calculatePrice', () => {
 ### Configuration
 
 - **Environment:** `node` (unit tests target pure logic, not the DOM)
-- **Globals:** `describe`, `it`, `expect` are available without imports (optional)
+- **Imports:** import `describe`, `it`, and `expect` from `vitest` (globals are not enabled)
 
 ## E2E Tests (Playwright)
 
@@ -75,14 +75,13 @@ npm run test:e2e
 npm run test:e2e:ui
 ```
 
-Playwright starts `npm run dev` automatically unless a server is already running on port 5173.
+Playwright starts `npm run dev` automatically unless a server is already running on port 5173. For manual testing outside Playwright, either `npm run dev` or `npm run preview` works — both serve the mock `POST /api/pricing` endpoint.
 
 ### What is covered
 
 | Spec | Scenarios |
 | --- | --- |
-| `e2e/booking.spec.ts` | Live quote updates, successful booking submission, validation errors |
-| `e2e/booking.spec.ts` | Admin empty state, booking appears in admin table |
+| `e2e/booking.spec.ts` | Live quote updates, successful booking submission, validation errors, My Bookings empty state, booking appears in table |
 
 ### Test data
 
@@ -90,8 +89,12 @@ E2E tests clear `localStorage` before each run so bookings do not leak between t
 
 Selectors use `data-testid` attributes for stability:
 
-- `booking-form`, `first-name-input`, `quoted-price`, `submit-booking`
-- `bookings-table`, `bookings-empty`
+- `booking-form`, `first-name-input`, `last-name-input`, `animal-name-input`
+- `animal-type-select`, `hours-input`, `service-date-input`
+- `quoted-price`, `submit-booking`, `booking-success`
+- `bookings-table`, `bookings-empty`, `booking-row-{id}`
+
+Animal type uses a custom dropdown: click `animal-type-select`, then choose an option by label (`Dog`, `Cat`, or `Pig`).
 
 ## Recording tests with Playwright Codegen
 
@@ -121,14 +124,14 @@ This opens:
 1. Fill out the booking form (name, pet, type, hours, date).
 2. Watch the quote update in the Live Quote panel.
 3. Submit the booking.
-4. Navigate to **Admin** and verify the row appears.
+4. Navigate to **My Bookings** and verify the row appears.
 
 Playwright writes actions like:
 
 ```typescript
 await page.getByTestId('first-name-input').fill('Alex');
 await page.getByTestId('submit-booking').click();
-await page.getByRole('link', { name: 'Admin' }).click();
+await page.getByTestId('booking-success').getByRole('link', { name: 'My Bookings' }).click();
 ```
 
 ### Step 4 — Save the generated test
@@ -165,6 +168,6 @@ Set `CI=true` so Playwright does not reuse an existing dev server and enables re
 | Issue | Fix |
 | --- | --- |
 | E2E timeout on startup | Ensure port 5173 is free or set `reuseExistingServer: true` locally |
-| Quote shows "Calculating…" forever | Dev server must be running — pricing uses `POST /api/pricing` middleware |
-| Stale bookings in admin during manual testing | Clear site data or run E2E tests which reset `localStorage` |
+| Quote shows "Calculating…" forever | Dev or preview server must be running — pricing uses `POST /api/pricing` Vite middleware |
+| Stale bookings on My Bookings during manual testing | Clear site data or run E2E tests which reset `localStorage` |
 | Playwright browser missing | Run `npx playwright install chromium` |

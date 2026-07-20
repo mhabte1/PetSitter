@@ -47,7 +47,7 @@ test.describe('Booking flow', () => {
 
     await expect(page.getByTestId('booking-success')).toBeVisible();
 
-    await page.getByRole('link', { name: 'My Bookings' }).click();
+    await page.getByTestId('booking-success').getByRole('link', { name: 'My Bookings' }).click();
     await expect(page.getByTestId('bookings-table')).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Alex Rivera' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Buddy' })).toBeVisible();

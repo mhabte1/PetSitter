@@ -30,8 +30,8 @@ See [docs/TESTING.md](docs/TESTING.md) for full testing documentation.
 ## Features
 
 - **Booking form** — first/last name, pet name, animal type (Dog/Cat/Pig), hours (2–8), and service date on `/`
-- **Live pricing** — quote updates as selections change, fetched from a mocked `POST /api/pricing` endpoint
-- **My Bookings** — table of all submissions at `/admin`, with columns for customer, pet, hours, service date, quoted price, and submission time
+- **Live pricing** — quote updates as selections change, fetched from a mocked `POST /api/pricing` endpoint; the response includes `price` and `currency` (used for live quote formatting)
+- **My Bookings** — table of all submissions at `/admin`, with columns for customer, pet, type, hours, service date, quoted price, and submission time
 - **Shared layout** — header, logo, and nav (`Book Now` / `My Bookings`) via the `Layout` component
 - **Component-based UI** — reusable `FormField`, `AnimalTypeSelect`, `PriceDisplay`, `BookingForm`, and `BookingsList` components
 - **Tests** — Vitest unit tests for the pricing engine; Playwright E2E tests for booking and My Bookings flows
@@ -70,7 +70,7 @@ src/
 ├── pages/          # Route-level pages (BookingPage, AdminPage)
 ├── services/       # pricingApi client and localStorage booking storage
 ├── types/          # Shared TypeScript types
-└── utils/          # Form validation helpers
+└── utils/          # Form validation and currency formatting helpers
 e2e/                # Playwright feature tests
 docs/               # Testing and mobile app planning docs
 ```
@@ -97,7 +97,7 @@ These assumptions guided design and implementation. They should be validated wit
 
 1. **No backend persistence (demo)** — Bookings are stored in `localStorage`. Refreshing on another device or browser will not show the same data. Production would use a real API and database.
 2. **My Bookings is unauthenticated** — The `/admin` route is publicly accessible in this demo. Production would require role-based auth.
-3. **Mock pricing API** — `POST /api/pricing` is implemented as Vite middleware for local dev and preview. A deployed static build without a backend would need a real pricing service.
+3. **Mock pricing API** — `POST /api/pricing` is implemented as Vite middleware for local dev and preview (`npm run dev`, `npm run preview`). A deployed static build without a backend would need a real pricing service.
 4. **Browser support** — Targets modern evergreen browsers (Chrome, Firefox, Safari, Edge).
 5. **Accessibility baseline** — Forms use labels, `aria-invalid`, and live regions for quotes; full WCAG audit is not included.
 
@@ -106,7 +106,7 @@ These assumptions guided design and implementation. They should be validated wit
 ### UX
 
 1. **English only** — Copy and date/currency formatting use `en-US` locale.
-2. **Desktop-first layout** — Responsive grid adapts to mobile, but admin table horizontal scroll is expected on small screens.
+2. **Desktop-first layout** — Responsive grid adapts to mobile, but the My Bookings table horizontal scroll is expected on small screens.
 
 
 
@@ -139,6 +139,7 @@ I used AI to design and implement a lightweight REST-style pricing endpoint with
 
 - **Vite middleware plugin** (`vite.config.ts`) — AI helped draft a `POST /api/pricing` handler that parses JSON, delegates to `calculatePrice`, and returns `{ price, currency }` with proper error responses. The plugin runs in both dev and preview modes so the UI behaves like a real integrated app.
 - **API client** (`src/services/pricingApi.ts`) — AI generated the typed `fetchQuotedPrice` wrapper with abort-signal support for the live quote hook.
+- **`usePricing` hook** (`src/hooks/usePricing.ts`) — Fetches quotes from the mock API and passes `price` and `currency` into `PriceDisplay`.
 - **Contract alignment** — AI suggested matching request/response shapes to the production API sketch in [docs/MOBILE_APP_PLAN.md](docs/MOBILE_APP_PLAN.md), making a future backend swap straightforward.
 
 I reviewed the middleware for edge cases (invalid JSON, wrong method/path) and confirmed quotes in the browser before committing the pattern.
